@@ -2,6 +2,15 @@
 
 ## parley-files-swing 2.0.0 (unreleased)
 
+### Changed (2026-11-25: copy and drag of a remote file)
+
+- **`FileSourceTransferable` offers a list of local files (`DataFlavor.javaFileListFlavor`) only when every file is on
+  this computer.** For a file of another file system (SFTP, FTP, ...) it used to copy the whole file into a temporary
+  folder, and the system's clipboard (macOS) and drag code ask for every flavor offered as soon as the clipboard is set or
+  a drag begins, on the event thread: Copy in a remote session froze the window until every selected file was
+  downloaded. A remote file is now only the `FileSource` flavor, which the viewer's own paste and drop use; dragging or
+  copying it out to another program (Finder) is no longer possible.
+
 ### Changed (2026-11-02: preference keys and credentials, To-Do 2.19)
 
 - **FileSourceChooserDialog keeps its preferences where parley-files-fx's FileSourceChooser does**
