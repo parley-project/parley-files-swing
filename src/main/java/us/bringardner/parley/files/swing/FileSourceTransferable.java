@@ -34,25 +34,47 @@ import java.util.ArrayList;
 import java.util.List;
 
 import us.bringardner.parley.files.fileproxy.FileProxy;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import us.bringardner.parley.files.FileSource;
-import us.bringardner.parley.files.FileSourceCopy;
-import us.bringardner.parley.files.FileSourceFactory;
 
+/**
+ * What a copy or a drag of {@link FileSource}s carries: the files themselves
+ * ({@link #fileSourceFlavor}, which is all another window of the viewer needs), and, when every
+ * one of them is on this computer, a list of local files ({@link DataFlavor#javaFileListFlavor})
+ * that other programs, Finder for one, understand.
+ *
+ * <p>A file of another file system (SFTP, FTP, ...) is never offered as a list of local files:
+ * that would be a copy of the file made on this computer. The system's clipboard and drag
+ * code ask for every flavor offered when the clipboard is set, or a drag begins, on the event
+ * thread, so the copy would be a download of every selected file before the window could do
+ * anything else.
+ */
 public class FileSourceTransferable implements Transferable {
 
 	public  static final DataFlavor fileSourceFlavor = new DataFlavor(List.class, "A FileSource");
 
-	protected final DataFlavor[] supportedFlavors = {
-			fileSourceFlavor,
-			DataFlavor.javaFileListFlavor
-	};
+	private static final DataFlavor[] FILE_SOURCE_ONLY = {fileSourceFlavor};
+	private static final DataFlavor[] FILE_SOURCE_AND_LOCAL = {fileSourceFlavor, DataFlavor.javaFileListFlavor};
+
+	protected final DataFlavor[] supportedFlavors;
 
 	private List<FileSource> files;
 
 	public FileSourceTransferable(List<FileSource> files) {
-		this.files = files;		
+		this.files = files;
+		this.supportedFlavors = allLocal(files) ? FILE_SOURCE_AND_LOCAL : FILE_SOURCE_ONLY;
+	}
+
+	/** @return true if every file is on this computer (so a list of local files is just their paths) */
+	private static boolean allLocal(List<FileSource> files) {
+		if( files == null || files.isEmpty() ) {
+			return false;
+		}
+		for(FileSource file : files) {
+			if( !(file instanceof FileProxy) ) {
+				return false;
+			}
+		}
+		return true;
 	}
 
 	@Override
@@ -82,24 +104,10 @@ public class FileSourceTransferable implements Transferable {
 		if (flavor.equals(fileSourceFlavor)) {
 			ret = files;
 		} else if( flavor.equals(DataFlavor.javaFileListFlavor)) {
+			// only offered for local files (see the class comment): their own paths, nothing is copied
 			List<File> list = new ArrayList<File>();
 			for(FileSource file : files) {
-				File exportFile = null;
-				if (file instanceof FileProxy	) {
-					exportFile = new File(file.getCanonicalPath());						
-				} else {
-					// A directory of its own, so the copy keeps its name without colliding with
-					// another export (renameTo used to fail silently and hand out a missing file)
-					Path dir = Files.createTempDirectory("fs-export");
-					dir.toFile().deleteOnExit();
-					exportFile = dir.resolve(file.getName()).toFile();
-					// in blocks that suit both ends: this was Files.copy on a stream with no size, which
-					// reads a remote file in the JDK's 8 to 16 KB
-					FileSourceCopy.copy(file, FileSourceFactory.getDefaultFactory().createFileSource(exportFile.getAbsolutePath()));
-					// registered after the directory, so it is deleted first
-					exportFile.deleteOnExit();
-				}
-				list.add(exportFile);
+				list.add(new File(file.getCanonicalPath()));
 			}
 			ret = list;
 		} else if (flavor.equals(DataFlavor.stringFlavor)) {
