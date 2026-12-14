@@ -86,7 +86,6 @@ import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.ListSelectionModel;
 import javax.swing.SwingUtilities;
-import javax.swing.UIDefaults;
 import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.ListSelectionEvent;
@@ -384,8 +383,6 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 		private SimpleDateFormat fmt = new SimpleDateFormat("MM/dd/yyyy hh:mm:ss a");
 
 		JLabel label = new JLabel();
-		private Color background;
-		private Color selectedBackground;
 
 
 
@@ -393,9 +390,6 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 		public FileSourceTableCellRenderer(TableCellRenderer r) {
 			oldRenderer = r;
 			label.setOpaque(true);
-			UIDefaults defaults = javax.swing.UIManager.getDefaults();
-			selectedBackground = defaults.getColor("List.selectionBackground");
-			background = defaults.getColor("List.Background");
 
 		}
 
@@ -446,11 +440,21 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 				c = super.getTableCellRendererComponent(table, value,isSelected, hasFocus, row, col);
 			}
 
-			if(isSelected) {
-				c.setBackground(selectedBackground);
-			} else {
-				c.setBackground(background);
+			// the table's own colors, so a look and feel or theme is followed and no color is ever null
+			// (the key "List.Background" was misspelled, which left the cell without a background)
+			Color bg = isSelected ? table.getSelectionBackground() : table.getBackground();
+			Color fg = isSelected ? table.getSelectionForeground() : table.getForeground();
+			if( bg == null || bg.getAlpha() < 255 ) {
+				bg = isSelected ? UIManager.getColor("Table.selectionBackground") : UIManager.getColor("Table.background");
 			}
+			if( bg == null ) {
+				bg = isSelected ? Color.LIGHT_GRAY : Color.WHITE;
+			}
+			if( fg == null ) {
+				fg = Color.BLACK;
+			}
+			c.setBackground(bg);
+			c.setForeground(fg);
 
 			if( col == 3 ) {
 
