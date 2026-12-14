@@ -239,7 +239,7 @@ public class ConnectionSettingsPanel extends JPanel implements IConnectionProper
 		case LOCAL_FILE: {
 			JTextField text = new JTextField(value, 20);
 			JButton browse = new JButton("Browse...");
-			browse.addActionListener(e->browse(text));
+			browse.addActionListener(e->browse(text, browse));
 			JPanel p = new JPanel(new BorderLayout(4, 0));
 			p.add(text, BorderLayout.CENTER);
 			p.add(browse, BorderLayout.EAST);
@@ -373,7 +373,7 @@ public class ConnectionSettingsPanel extends JPanel implements IConnectionProper
 		}
 	}
 
-	private void browse(JTextField text) {
+	private void browse(JTextField text, Component under) {
 		// our own chooser, not Swing's JFileChooser: that one's tables take the gradient look's
 		// see-through default and scroll black
 		FileSourceChooserDialog fc = new FileSourceChooserDialog();
@@ -387,6 +387,8 @@ public class ConnectionSettingsPanel extends JPanel implements IConnectionProper
 				// the folder it starts in doesn't matter
 			}
 		}
+		// opens over the button that was clicked (the dialog's own default is a fixed spot on the screen)
+		fc.setLocationRelativeTo(under);
 		if( fc.showOpenDialog(this) == FileSourceChooserDialog.APPROVE_OPTION && fc.getSelectedFile() != null ) {
 			FileSource file = fc.getSelectedFile();
 			// a file on this machine is its path; one on another file system is a filesource: URL
