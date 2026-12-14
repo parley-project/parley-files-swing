@@ -1638,6 +1638,27 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 	 * @param approveButtonText
 	 * @return
 	 */
+	/** True once a caller has put the dialog somewhere (setLocation, setLocationRelativeTo): showDialog leaves it there. */
+	private boolean positionedByCaller;
+
+	@Override
+	public void setLocationRelativeTo(Component c) {
+		super.setLocationRelativeTo(c);
+		positionedByCaller = true;
+	}
+
+	@Override
+	public void setLocation(int x, int y) {
+		super.setLocation(x, y);
+		positionedByCaller = true;
+	}
+
+	@Override
+	public void setLocation(java.awt.Point p) {
+		super.setLocation(p);
+		positionedByCaller = true;
+	}
+
 	public int showDialog(Component parent, String approveButtonText) {
 
 		int ret = ERROR_OPTION;
@@ -1657,6 +1678,10 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 				setModal(true);
 				// only Open (Save) accepts: Cancel, the close button or anything else that closes it cancels
 				canceled = true;
+			}
+			if( parent != null && !positionedByCaller ) {
+				// as JFileChooser: over the window it was shown for (not the fixed spot it is made at)
+				super.setLocationRelativeTo(parent);
 			}
 			setVisible(true);
 			if( canceled) {
