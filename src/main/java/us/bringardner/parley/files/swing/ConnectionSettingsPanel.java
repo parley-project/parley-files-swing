@@ -59,9 +59,11 @@ import javax.swing.event.DocumentEvent;
 import javax.swing.event.DocumentListener;
 import us.bringardner.parley.files.ConnectionSetting;
 import us.bringardner.parley.files.ConnectionSettings;
+import us.bringardner.parley.files.FileSource;
 import us.bringardner.parley.files.FileSourceFactory;
 import us.bringardner.parley.files.IConnectionPropertiesEditor;
 import us.bringardner.parley.files.credentials.CredentialException;
+import us.bringardner.parley.files.fileproxy.FileProxyFactory;
 import us.bringardner.parley.files.credentials.CredentialProvider;
 import us.bringardner.parley.files.credentials.CredentialRef;
 import us.bringardner.parley.files.credentials.CredentialRequest;
@@ -379,13 +381,18 @@ public class ConnectionSettingsPanel extends JPanel implements IConnectionProper
 		String current = text.getText().trim();
 		if( !current.isEmpty()) {
 			try {
-				fc.setSelectedFile(FileSourceFactory.getDefaultFactory().createFileSource(current));
-			} catch (IOException e) {
+				// (the text is a path, or a filesource: URL for a file on another file system)
+				fc.setSelectedFile(FileSourceFactory.getDefaultFactory().resolve(current));
+			} catch (IOException | RuntimeException e) {
 				// the folder it starts in doesn't matter
 			}
 		}
 		if( fc.showOpenDialog(this) == FileSourceChooserDialog.APPROVE_OPTION && fc.getSelectedFile() != null ) {
-			text.setText(fc.getSelectedFile().getAbsolutePath());
+			FileSource file = fc.getSelectedFile();
+			// a file on this machine is its path; one on another file system is a filesource: URL
+			// (FileSourceFactory.resolve turns either back into the file)
+			boolean local = FileProxyFactory.FACTORY_ID.equals(file.getFileSourceFactory().getTypeId());
+			text.setText(local ? file.getAbsolutePath() : file.toURI().toString());
 		}
 	}
 
