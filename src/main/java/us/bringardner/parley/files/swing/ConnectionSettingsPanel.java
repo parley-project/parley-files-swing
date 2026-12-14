@@ -32,7 +32,7 @@ import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
 import java.awt.Insets;
 import java.awt.Window;
-import java.io.File;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -44,7 +44,6 @@ import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JComponent;
-import javax.swing.JFileChooser;
 import javax.swing.JLabel;
 import javax.swing.JMenuItem;
 import javax.swing.JOptionPane;
@@ -372,48 +371,20 @@ public class ConnectionSettingsPanel extends JPanel implements IConnectionProper
 		}
 	}
 
-	/**
-	 * The gradient look makes every table's default background see-through, for the viewer's own
-	 * tables. The file chooser's lists are tables too, and a see-through one in a scroll pane that
-	 * scrolls by copying pixels fills with whatever is behind the window (black), with text in the
-	 * theme's colors. Give the chooser's tables, lists and trees the look's field colors, and make
-	 * its viewports repaint when they scroll.
-	 */
-	static void solidLists(Component c) {
-		if( c instanceof javax.swing.JViewport ) {
-			((javax.swing.JViewport)c).setScrollMode(javax.swing.JViewport.SIMPLE_SCROLL_MODE);
-		}
-		if( c instanceof javax.swing.JTable || c instanceof javax.swing.JList || c instanceof javax.swing.JTree ) {
-			java.awt.Color bg = javax.swing.UIManager.getColor("TextField.background");
-			java.awt.Color fg = javax.swing.UIManager.getColor("TextField.foreground");
-			if( bg == null || bg.getAlpha() < 255 ) {
-				bg = java.awt.Color.WHITE;
-			}
-			if( fg == null ) {
-				fg = java.awt.Color.BLACK;
-			}
-			c.setBackground(bg);
-			c.setForeground(fg);
-			((javax.swing.JComponent)c).setOpaque(true);
-			if( c.getParent() instanceof javax.swing.JViewport ) {
-				c.getParent().setBackground(bg);
-			}
-		}
-		if( c instanceof java.awt.Container ) {
-			for(Component k : ((java.awt.Container)c).getComponents()) {
-				solidLists(k);
-			}
-		}
-	}
-
 	private void browse(JTextField text) {
-		JFileChooser fc = new JFileChooser();
-		if( !text.getText().isBlank()) {
-			fc.setSelectedFile(new File(text.getText().trim()));
+		// our own chooser, not Swing's JFileChooser: that one's tables take the gradient look's
+		// see-through default and scroll black
+		FileSourceChooserDialog fc = new FileSourceChooserDialog();
+		fc.setShowHiddenFiles(true);
+		String current = text.getText().trim();
+		if( !current.isEmpty()) {
+			try {
+				fc.setSelectedFile(FileSourceFactory.getDefaultFactory().createFileSource(current));
+			} catch (IOException e) {
+				// the folder it starts in doesn't matter
+			}
 		}
-		fc.setFileHidingEnabled(false);
-		solidLists(fc);
-		if( fc.showOpenDialog(this) == JFileChooser.APPROVE_OPTION ) {
+		if( fc.showOpenDialog(this) == FileSourceChooserDialog.APPROVE_OPTION && fc.getSelectedFile() != null ) {
 			text.setText(fc.getSelectedFile().getAbsolutePath());
 		}
 	}
