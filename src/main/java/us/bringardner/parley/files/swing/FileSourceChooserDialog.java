@@ -753,36 +753,6 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 			FileSource file2 = FileSourceFactory.getDefaultFactory().createFileSource("/Volumes/Data/eclipse-workspace-jmail/BjlFileSystem/src");
 			FileSource [] files = {file1,file2};
 
-			/*
-
-			File file3 =new File("/Volumes/Data/eclipse-workspace-jmail/BjlFileSystem/src/pom.xml");
-
-
-
-			JFileChooser fc = new JFileChooser();
-
-			//fc.setFileSelectionMode(JFileChooser.FILES_ONLY);
-			FileFilter cff = new FileFilter() {
-
-				@Override
-				public String getDescription() {
-
-					return "Text File";
-				}
-
-				@Override
-				public boolean accept(File f) {
-
-					return f.getName().endsWith(".txt");
-				}
-			};
-			fc.addChoosableFileFilter(cff);
-			//fc.setSelectedFile(file3);
-			fc.showSaveDialog(null);
-
-			System.exit(0);
-			 */
-
 			FileSourceChooserDialog dialog = new FileSourceChooserDialog();
 			dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 			dialog.setControlButtonsAreShown(true);
