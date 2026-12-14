@@ -798,6 +798,15 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 	 * Create the dialog.
 	 */
 	public FileSourceChooserDialog() {
+		this((java.awt.Window)null);
+	}
+
+	/**
+	 * @param owner the window the dialog belongs to, so that it opens over it and stays in front of it
+	 *        (a dialog made without an owner can open behind the window it was shown for); null for none
+	 */
+	public FileSourceChooserDialog(java.awt.Window owner) {
+		super(owner);
 		//os.name=Mac OS X
 		isMac = System.getProperty("os.name").toLowerCase().startsWith("mac");
 		String[] factories = FileSourceFactory.getRegisterdFactories();

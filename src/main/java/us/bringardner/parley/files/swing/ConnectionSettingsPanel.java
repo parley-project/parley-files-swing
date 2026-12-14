@@ -376,7 +376,7 @@ public class ConnectionSettingsPanel extends JPanel implements IConnectionProper
 	private void browse(JTextField text, Component under) {
 		// our own chooser, not Swing's JFileChooser: that one's tables take the gradient look's
 		// see-through default and scroll black
-		FileSourceChooserDialog fc = new FileSourceChooserDialog();
+		FileSourceChooserDialog fc = new FileSourceChooserDialog(SwingUtilities.getWindowAncestor(under));
 		fc.setShowHiddenFiles(true);
 		String current = text.getText().trim();
 		if( !current.isEmpty()) {
