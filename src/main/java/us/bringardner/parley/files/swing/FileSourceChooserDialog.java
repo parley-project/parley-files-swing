@@ -1632,12 +1632,6 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 		}
 	}
 
-	/**
-	 * 
-	 * @param parent is here for comparability with JFileChooser but is not used.  
-	 * @param approveButtonText
-	 * @return
-	 */
 	/** True once a caller has put the dialog somewhere (setLocation, setLocationRelativeTo): showDialog leaves it there. */
 	private boolean positionedByCaller;
 
@@ -1659,6 +1653,13 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 		positionedByCaller = true;
 	}
 
+	/**
+	 * 
+	 * @param parent the window the dialog is shown over: it is centered on it, unless the caller already
+	 *        positioned it with setLocation or setLocationRelativeTo (null leaves it where it is)
+	 * @param approveButtonText
+	 * @return
+	 */
 	public int showDialog(Component parent, String approveButtonText) {
 
 		int ret = ERROR_OPTION;
