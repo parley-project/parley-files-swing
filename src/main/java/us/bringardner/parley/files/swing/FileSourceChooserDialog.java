@@ -473,7 +473,7 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 				c = label;
 			}
 			FileSourceTableModel m =  (FileSourceTableModel) table.getModel();
-			FileSourceWrapper w = m.taccepted.get(row);
+			FileSourceWrapper w = m.taccepted.get(table.convertRowIndexToModel(row));
 			if( !w.accepted) {
 				c.setBackground(Color.lightGray);				
 			}
@@ -972,7 +972,7 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 						FileSourceTableModel tm = (FileSourceTableModel) table.getModel();
 
 						if( row >=0 && row < tm.taccepted.size()) {
-							FileSourceWrapper w = tm.taccepted.get(row);
+							FileSourceWrapper w = tm.taccepted.get(table.convertRowIndexToModel(row));
 							try {
 								if(w.file.isDirectory() ) {
 									setCurrentDirectory(w.file);
@@ -1017,7 +1017,7 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 					if( fst >=0 ) {
 						FileSourceTableModel tm = (FileSourceTableModel) table.getModel();
 						for(int idx=fst; idx <= last; idx++ ) {
-							FileSourceWrapper w = tm.taccepted.get(idx);
+							FileSourceWrapper w = tm.taccepted.get(table.convertRowIndexToModel(idx));
 							try {
 								if(!w.accepted || 
 										fileSelectionMode == DIRECTORIES_ONLY && w.file.isFile() || 
@@ -1446,7 +1446,7 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 			if( row >=0 ) {
 				FileSourceTableModel m = (FileSourceTableModel) table.getModel();
 				if( row < m.taccepted.size()) {
-					ret = m.taccepted.get(row).file;
+					ret = m.taccepted.get(table.convertRowIndexToModel(row)).file;
 				}
 			}
 		}
@@ -1504,8 +1504,9 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 
 							@Override
 							public void run() {
-								table.getSelectionModel().setSelectionInterval(row, row);
-								table.scrollRectToVisible(table.getCellRect(row, 0, true));
+								int shown = table.convertRowIndexToView(row);
+								table.getSelectionModel().setSelectionInterval(shown, shown);
+								table.scrollRectToVisible(table.getCellRect(shown, 0, true));
 
 							}
 						});    	        		
@@ -1539,7 +1540,7 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 			FileSourceTableModel m = (FileSourceTableModel) table.getModel();
 
 			for(int idx=0; idx < ret.length; idx++ ) {
-				ret[idx] = m.taccepted.get(rows[idx]).file;
+				ret[idx] = m.taccepted.get(table.convertRowIndexToModel(rows[idx])).file;
 			}
 		}
 
@@ -1585,7 +1586,8 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 								try {
 									int row = m.getRow(files[i]);
 									if( row >=0) {
-										table.getSelectionModel().addSelectionInterval(i, i);
+										int shown = table.convertRowIndexToView(row);
+										table.getSelectionModel().addSelectionInterval(shown, shown);
 									} else {
 										System.out.println("Not in model "+files[i]);
 									}
@@ -2028,7 +2030,7 @@ public class FileSourceChooserDialog extends JDialog implements DragGestureListe
 			FileSourceTableModel m = (FileSourceTableModel) table.getModel();
 
 			for(int idx=0; idx < files.length; idx++ ) {
-				files[idx] = m.taccepted.get(rows[idx]).file;
+				files[idx] = m.taccepted.get(table.convertRowIndexToModel(rows[idx])).file;
 			}
 		}
 

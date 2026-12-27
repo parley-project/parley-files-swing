@@ -2,6 +2,12 @@
 
 ## parley-files-swing 2.0.0 (unreleased)
 
+### Fixed (2026-12-27: sorted file chooser)
+
+- **FileSourceChooserDialog uses the file that was clicked after a column is sorted.** It took the row on screen for the
+  row in its list, so Open, double-click, Delete, copy and drag could act on a different file.
+- `setSelectedFiles` selects the files asked for, not the rows matching their places in the array.
+
 ### Changed (2026-11-25: copy and drag of a remote file)
 
 - **`FileSourceTransferable` offers a list of local files (`DataFlavor.javaFileListFlavor`) only when every file is on
